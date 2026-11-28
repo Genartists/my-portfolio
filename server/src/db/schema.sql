@@ -1,6 +1,5 @@
 CREATE TABLE IF NOT EXISTS projects (
   id SERIAL PRIMARY KEY,
-  slug TEXT UNIQUE NOT NULL,
   heading TEXT NOT NULL,
   tagline TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'completed' CHECK (status IN ('completed', 'ongoing', 'archived')),
@@ -8,7 +7,7 @@ CREATE TABLE IF NOT EXISTS projects (
   description TEXT NOT NULL,
   architecture TEXT NOT NULL DEFAULT '',
   outcome TEXT NOT NULL DEFAULT '',
-  tech_stack TEXT[] NOT NULL DEFAULT '{}',
+  tech_stack TEXT NOT NULL DEFAULT '{}',
   media_url TEXT,
   media_type TEXT NOT NULL DEFAULT 'image' CHECK (media_type IN ('image', 'video')),
   live_url TEXT,
@@ -22,12 +21,7 @@ CREATE TABLE IF NOT EXISTS projects (
 CREATE INDEX IF NOT EXISTS idx_projects_published_order
   ON projects (is_published, sort_order, id);
 
-CREATE TABLE IF NOT EXISTS admin_users (
-  id SERIAL PRIMARY KEY,
-  email TEXT UNIQUE NOT NULL,
-  password_hash TEXT NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
+
 
 CREATE OR REPLACE FUNCTION set_updated_at()
 RETURNS TRIGGER AS $$

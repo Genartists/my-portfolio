@@ -15,7 +15,7 @@ router.get('/me', (req, res) => {
   res.json({ authenticated: true, admin: req.admin });
 });
 
-// GET /api/admin/projects - List all projects (including drafts)
+// GET /api/admin/projects - List all projects
 router.get('/projects', async (req, res) => {
   try {
     const projects = await getAllProjects();
@@ -56,9 +56,6 @@ router.post('/projects', async (req, res) => {
     const created = await createProject(data);
     res.status(201).json(created);
   } catch (err) {
-    if (err.code === '23505') {
-      return res.status(409).json({ error: 'A project with this slug already exists' });
-    }
     console.error('Error creating project:', err);
     res.status(500).json({ error: 'Failed to create project' });
   }
@@ -86,9 +83,6 @@ async function handleUpdateProject(req, res) {
     }
     res.json(updated);
   } catch (err) {
-    if (err.code === '23505') {
-      return res.status(409).json({ error: 'A project with this slug already exists' });
-    }
     console.error('Error updating project:', err);
     res.status(500).json({ error: 'Failed to update project' });
   }

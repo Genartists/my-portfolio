@@ -8,14 +8,6 @@ export function parseId(rawId) {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-export function slugify(value) {
-  return String(value)
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
 export function normalizeTechStack(techStack) {
   if (techStack === undefined) return undefined;
   if (Array.isArray(techStack)) {
@@ -52,15 +44,6 @@ export function validateProjectPayload(body, { isCreate }) {
     else data.description = description;
   } else if (isCreate) {
     errors.push("description is required");
-  }
-
-  if (body.slug !== undefined) {
-    const slug = slugify(body.slug);
-    if (!slug) errors.push("slug must contain letters or numbers");
-    else data.slug = slug;
-  } else if (isCreate && data.heading) {
-    data.slug = slugify(data.heading);
-    if (!data.slug) errors.push("slug could not be generated from heading");
   }
 
   if (body.status !== undefined) {

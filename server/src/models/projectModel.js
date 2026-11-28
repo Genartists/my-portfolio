@@ -4,18 +4,17 @@ function mapProjectRow(row) {
   if (!row) return null;
   return {
     id: row.id,
-    slug: row.slug,
     heading: row.heading,
-    tagline: row.tagline,
+    tagline: row.tagline, // optional field for a short tagline
     status: row.status,
-    isPublished: row.is_published,
+    isPublished: row.is_published, // boolean indicating if the project is published
     description: row.description,
-    architecture: row.architecture,
-    outcome: row.outcome,
+    architecture: row.architecture, // optional field for architecture details
+    outcome: row.outcome, // optional field for project outcome
     techStack: row.tech_stack,
     mediaUrl: row.media_url,
-    mediaType: row.media_type,
-    liveUrl: row.live_url,
+    mediaType: row.media_type, // Choose between 'image' or 'video'
+    liveUrl: row.live_url, // optional URL of the live project
     repoUrl: row.repo_url,
     dateLabel: row.date_label,
     sortOrder: row.sort_order,
@@ -35,11 +34,11 @@ export async function getPublishedProjects() {
 }
 
 // Public detail route
-export async function getPublishedProjectBySlug(slug) {
+export async function getPublishedProjectById(id) {
   const { rows } = await query(
     `SELECT * FROM projects
-     WHERE slug = $1 AND is_published = TRUE`,
-    [slug]
+     WHERE id = $1 AND is_published = TRUE`,
+    [id]
   );
   return mapProjectRow(rows[0]);
 }
@@ -65,17 +64,16 @@ export async function getProjectById(id) {
 export async function createProject(data) {
   const { rows } = await query(
     `INSERT INTO projects (
-      slug, heading, tagline, status, is_published,
+      heading, tagline, status, is_published,
       description, architecture, outcome, tech_stack,
       media_url, media_type, live_url, repo_url, date_label, sort_order
     ) VALUES (
-      $1, $2, $3, $4, $5,
-      $6, $7, $8, $9,
-      $10, $11, $12, $13, $14, $15
+      $1, $2, $3, $4,
+      $5, $6, $7, $8,
+      $9, $10, $11, $12, $13, $14
     )
     RETURNING *`,
     [
-      data.slug,
       data.heading,
       data.tagline ?? '',
       data.status ?? 'completed',
@@ -98,25 +96,23 @@ export async function createProject(data) {
 export async function updateProject(id, data) {
   const { rows } = await query(
     `UPDATE projects SET
-      slug = COALESCE($1, slug),
-      heading = COALESCE($2, heading),
-      tagline = COALESCE($3, tagline),
-      status = COALESCE($4, status),
-      is_published = COALESCE($5, is_published),
-      description = COALESCE($6, description),
-      architecture = COALESCE($7, architecture),
-      outcome = COALESCE($8, outcome),
-      tech_stack = COALESCE($9, tech_stack),
-      media_url = COALESCE($10, media_url),
-      media_type = COALESCE($11, media_type),
-      live_url = COALESCE($12, live_url),
-      repo_url = COALESCE($13, repo_url),
-      date_label = COALESCE($14, date_label),
-      sort_order = COALESCE($15, sort_order)
-    WHERE id = $16
+      heading = COALESCE($1, heading),
+      tagline = COALESCE($2, tagline),
+      status = COALESCE($3, status),
+      is_published = COALESCE($4, is_published),
+      description = COALESCE($5, description),
+      architecture = COALESCE($6, architecture),
+      outcome = COALESCE($7, outcome),
+      tech_stack = COALESCE($8, tech_stack),
+      media_url = COALESCE($9, media_url),
+      media_type = COALESCE($10, media_type),
+      live_url = COALESCE($11, live_url),
+      repo_url = COALESCE($12, repo_url),
+      date_label = COALESCE($13, date_label),
+      sort_order = COALESCE($14, sort_order)
+    WHERE id = $15
     RETURNING *`,
     [
-      data.slug ?? null,
       data.heading ?? null,
       data.tagline ?? null,
       data.status ?? null,

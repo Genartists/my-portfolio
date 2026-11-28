@@ -2,7 +2,6 @@ import express from "express";
 import cors from "cors";
 import "dotenv/config";
 import { query } from "./db/pool.js";
-import { initTables } from "./db/initDb.js";
 import publicRoute from "./routes/publicRoute.js";
 import adminRoute from "./routes/adminRoute.js";
 import {
@@ -40,8 +39,8 @@ app.use("/api/public", publicRoute);
 
 async function startServer() {
   try {
-    await initTables();
-    console.log("[db] Tables verified/initialized.");
+    // await initTables();
+    // console.log("[db] Tables verified/initialized.");
 
     app.listen(PORT, () => {
       console.log(`[server] Server listening on port ${PORT}`);

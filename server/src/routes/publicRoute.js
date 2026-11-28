@@ -1,13 +1,14 @@
 import { Router } from 'express';
 import {
-  getPublishedProjectBySlug,
+  getPublishedProjectById,
   getPublishedProjects,
 } from '../models/projectModel.js';
+import { parseId } from '../utils/projectValidation.js';
 
 const router = Router();
 
 // GET /api/public - List all published projects
-router.get('/', async (req, res) => {
+router.get('/projects', async (req, res) => {
   try {
     const data = await getPublishedProjects();
     res.json(data);
@@ -17,10 +18,15 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET /api/public/:slug - Get single published project by slug
-router.get('/:slug', async (req, res) => {
+// GET /api/public/:id - Get single published project by ID
+router.get('/:id', async (req, res) => {
+  const id = parseId(req.params.id);
+  if (!id) {
+    return res.status(400).json({ error: 'Invalid project ID' });
+  }
+
   try {
-    const project = await getPublishedProjectBySlug(req.params.slug);
+    const project = await getPublishedProjectById(id);
     if (!project) {
       return res.status(404).json({ error: 'Project not found' });
     }
