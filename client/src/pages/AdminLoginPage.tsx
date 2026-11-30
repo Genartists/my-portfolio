@@ -3,7 +3,9 @@ import { ArrowLeft, Eye, EyeOff, Lock } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { login, verifySession } from '../api/adminAPI';
+import { OsWindow } from '../components/OsWindow';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { TypingText } from '../components/TypingText';
 import { PROFILE } from '../config/profile';
 import { useTheme } from '../hooks/useTheme';
 
@@ -54,84 +56,96 @@ export function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--surface)] text-[var(--ink)] blueprint-grid flex flex-col">
-      <header className="border-b border-[var(--line)] bg-[var(--surface)]/95 px-5 sm:px-8 h-14 flex items-center justify-between">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-xs font-mono-spec text-[var(--ink-muted)] hover:text-[var(--ink)]"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          Back to Portfolio
-        </Link>
-        <ThemeToggle theme={theme} onToggle={toggleTheme} />
+    <div className="min-h-screen os-desktop-bg text-[var(--ink)] flex flex-col">
+      <header className="bg-[var(--os-chrome)] border-b-2 border-[var(--os-border)] shadow-[0_2px_0_var(--os-shadow)] px-4 py-2">
+        <div className="max-w-5xl mx-auto flex items-center justify-between">
+          <Link
+            to="/"
+            className="os-btn inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono-spec font-bold"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Back to Desktop
+          </Link>
+          <ThemeToggle theme={theme} onToggle={toggleTheme} />
+        </div>
       </header>
 
       <main className="flex-1 flex items-center justify-center p-5">
-        <div className="w-full max-w-md border border-[var(--line-strong)] bg-[var(--surface-elevated)] shadow-lg">
-          <div className="px-6 py-4 border-b border-[var(--line)] bg-[var(--surface-subtle)]/60 flex items-center justify-between font-mono-spec text-xs">
-            <span className="inline-flex items-center gap-2 text-[var(--ink)]">
-              <Lock className="w-3.5 h-3.5" />
-              ADMIN ACCESS
-            </span>
-            <span className="text-[var(--ink-faint)]">{PROFILE.docId}</span>
-          </div>
-
-          <form onSubmit={handleSubmit} className="p-6 space-y-5">
-            <div>
-              <h1 className="font-serif-display text-3xl font-medium text-[var(--ink)]">
-                Portfolio Workspace
-              </h1>
-              <p className="mt-1.5 text-sm text-[var(--ink-muted)]">
-                Enter your admin password to manage projects, statuses, and media.
-              </p>
-            </div>
-
-            {error && (
-              <div
-                role="alert"
-                className="border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs font-mono-spec text-rose-700 dark:text-rose-300"
-              >
-                {error}
+        <div className="w-full max-w-md">
+          <OsWindow
+            title="C:\PORTFOLIO\ADMIN_LOGIN.EXE"
+            footer={
+              <>
+                <span className="inline-flex items-center gap-1">
+                  <Lock className="w-3 h-3" /> AUTH REQUIRED
+                </span>
+                <span>{PROFILE.docId}</span>
+              </>
+            }
+          >
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div>
+                <h1 className="font-pixel text-2xl text-[var(--ink)]">
+                  <TypingText
+                    phrases={['Admin Workspace']}
+                    loop={false}
+                    typeSpeedMs={28}
+                    hideCursorOnDone
+                    reserveSpace
+                  />
+                </h1>
+                <p className="mt-1.5 text-sm text-[var(--ink-muted)]">
+                  Enter your admin password to manage projects, statuses, and media.
+                </p>
               </div>
-            )}
 
-            <div>
-              <label
-                htmlFor="admin-password"
-                className="block font-mono-spec text-xs uppercase tracking-wider text-[var(--ink-faint)] mb-1.5"
-              >
-                Admin Password
-              </label>
-              <div className="relative">
-                <input
-                  id="admin-password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter admin password"
-                  className="w-full pl-3 pr-10 py-2.5 text-sm border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] focus:outline-none focus:border-[var(--accent)]"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--ink-faint)] hover:text-[var(--ink)] cursor-pointer"
+              {error && (
+                <div
+                  role="alert"
+                  className="border-2 border-rose-700 bg-rose-100 dark:bg-rose-950/60 px-3.5 py-2.5 text-xs font-mono-spec font-bold text-rose-900 dark:text-rose-200"
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
+                  {error}
+                </div>
+              )}
 
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full py-2.5 text-xs font-mono-spec uppercase tracking-wider bg-[var(--ink)] text-[var(--surface)] border border-[var(--ink)] hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
-            >
-              {isSubmitting ? 'Authenticating...' : 'Sign In →'}
-            </button>
-          </form>
+              <div>
+                <label
+                  htmlFor="admin-password"
+                  className="block font-mono-spec text-xs font-bold uppercase text-[var(--ink)] mb-1.5"
+                >
+                  Admin Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="admin-password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter admin password"
+                    className="w-full pl-3 pr-10 py-2.5 text-sm bg-[var(--os-card)] border-2 border-[var(--os-border)] text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--ink-faint)] hover:text-[var(--ink)] cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full os-btn-primary py-2.5 text-xs font-mono-spec font-bold uppercase tracking-wider disabled:opacity-50"
+              >
+                {isSubmitting ? 'Authenticating...' : 'Sign In →'}
+              </button>
+            </form>
+          </OsWindow>
         </div>
       </main>
     </div>

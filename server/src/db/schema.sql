@@ -1,27 +1,18 @@
 CREATE TABLE IF NOT EXISTS projects (
   id SERIAL PRIMARY KEY,
-  heading TEXT NOT NULL,
-  tagline TEXT NOT NULL DEFAULT '',
-  status TEXT NOT NULL DEFAULT 'completed' CHECK (status IN ('completed', 'ongoing', 'archived')),
-  is_published BOOLEAN NOT NULL DEFAULT TRUE,
+  project_name TEXT NOT NULL,
   description TEXT NOT NULL,
-  architecture TEXT NOT NULL DEFAULT '',
-  outcome TEXT NOT NULL DEFAULT '',
-  tech_stack TEXT NOT NULL DEFAULT '{}',
+  tech_stack TEXT[] NOT NULL DEFAULT '{}',
+  status TEXT NOT NULL DEFAULT 'completed' CHECK (status IN ('completed', 'ongoing', 'archived')),
+  repo_url TEXT,
   media_url TEXT,
   media_type TEXT NOT NULL DEFAULT 'image' CHECK (media_type IN ('image', 'video')),
-  live_url TEXT,
-  repo_url TEXT,
-  date_label TEXT NOT NULL DEFAULT '',
-  sort_order INTEGER NOT NULL DEFAULT 0,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_projects_published_order
-  ON projects (is_published, sort_order, id);
-
-
+CREATE INDEX IF NOT EXISTS idx_projects_status
+  ON projects (status, id);
 
 CREATE OR REPLACE FUNCTION set_updated_at()
 RETURNS TRIGGER AS $$

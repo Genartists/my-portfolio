@@ -2,65 +2,371 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --surface: #faf8f5;
-  --surface-elevated: #ffffff;
-  --surface-subtle: #f2eee7;
-  --ink: #18181b;
-  --ink-muted: #52525b;
-  --ink-faint: #71717a;
-  --line: #e4dfd6;
-  --line-strong: #c9c2b6;
-  --accent: #1d4ed8;
-  --accent-soft: #eff6ff;
-  --grid-line: rgba(24, 24, 27, 0.045);
+  /* Warm 90s Beige Pixel OS (Day OS) */
+  --os-desktop: #b8b3a6;
+  --os-desktop-tile: #c7c2b5;
+  --os-chrome: #e6e3da;
+  --os-well: #f7f5ef;
+  --os-card: #ffffff;
+  --os-titlebar: #1d3b7a;
+  --os-titlebar-ink: #ffffff;
+  --os-bevel-light: #ffffff;
+  --os-bevel-dark: #8a867a;
+  --os-border: #1b1b18;
+  --os-shadow: #1b1b18;
+
+  /* Compatibility tokens */
+  --surface: #e6e3da;
+  --surface-elevated: #f7f5ef;
+  --surface-subtle: #dcd8cd;
+  --ink: #1b1b18;
+  --ink-muted: #494842;
+  --ink-faint: #66645b;
+  --line: #b5b0a2;
+  --line-strong: #1b1b18;
+  --accent: #1d3b7a;
+  --accent-soft: #dce6f9;
+  --grid-line: rgba(27, 27, 24, 0.08);
 
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-pixel: 'Silkscreen', 'JetBrains Mono', ui-monospace, monospace;
   --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
 }
 
 .dark {
-  --surface: #0b1018;
-  --surface-elevated: #111927;
-  --surface-subtle: #162133;
-  --ink: #f1f5f9;
-  --ink-muted: #94a3b8;
-  --ink-faint: #64748b;
-  --line: #1e2d42;
-  --line-strong: #334866;
-  --accent: #60a5fa;
-  --accent-soft: rgba(59, 130, 246, 0.14);
-  --grid-line: rgba(96, 165, 250, 0.07);
+  /* Retro Dark Slate Pixel OS (Night OS) */
+  --os-desktop: #0c101a;
+  --os-desktop-tile: #121827;
+  --os-chrome: #1a2233;
+  --os-well: #101624;
+  --os-card: #151e30;
+  --os-titlebar: #2563eb;
+  --os-titlebar-ink: #ffffff;
+  --os-bevel-light: #334566;
+  --os-bevel-dark: #080c14;
+  --os-border: #04070d;
+  --os-shadow: #04070d;
+
+  --surface: #1a2233;
+  --surface-elevated: #101624;
+  --surface-subtle: #1e2940;
+  --ink: #ecf2ff;
+  --ink-muted: #a6b7d4;
+  --ink-faint: #7589ad;
+  --line: #2a3954;
+  --line-strong: #4a638f;
+  --accent: #38e8ff;
+  --accent-soft: rgba(56, 232, 255, 0.14);
+  --grid-line: rgba(56, 232, 255, 0.08);
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: var(--surface);
+  background-color: var(--os-desktop);
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: var(--surface);
+  background-color: var(--os-desktop);
   color: var(--ink);
-  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.font-pixel {
+  font-family: var(--font-pixel);
 }
 
 .font-serif-display {
-  font-family: var(--font-serif);
+  font-family: var(--font-pixel);
 }
 
 .font-mono-spec {
   font-family: var(--font-mono);
 }
 
+.os-desktop-bg {
+  background-color: var(--os-desktop);
+  background-image:
+    linear-gradient(45deg, var(--os-desktop-tile) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--os-desktop-tile) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--os-desktop-tile) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--os-desktop-tile) 75%);
+  background-size: 10px 10px;
+  background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+}
+
+.os-window {
+  background-color: var(--os-chrome);
+  border: 2px solid var(--os-border);
+  box-shadow:
+    inset 2px 2px 0 var(--os-bevel-light),
+    inset -2px -2px 0 var(--os-bevel-dark),
+    4px 4px 0 var(--os-shadow);
+}
+
+.os-well {
+  background-color: var(--os-well);
+  border: 1px solid var(--os-border);
+  box-shadow:
+    inset 2px 2px 0 var(--os-bevel-dark),
+    inset -2px -2px 0 var(--os-bevel-light);
+}
+
+/* 1. Mechanical Pixel Lift & Press Buttons */
+.os-btn {
+  background-color: var(--os-chrome);
+  color: var(--ink);
+  border: 2px solid var(--os-border);
+  box-shadow:
+    inset 2px 2px 0 var(--os-bevel-light),
+    inset -2px -2px 0 var(--os-bevel-dark),
+    2px 2px 0 var(--os-shadow);
+  cursor: pointer;
+  transition: transform 80ms steps(2), box-shadow 80ms steps(2);
+}
+
+.os-btn:hover {
+  transform: translate(-1.5px, -1.5px);
+  background-color: var(--os-card);
+  box-shadow:
+    inset 2px 2px 0 var(--os-bevel-light),
+    inset -2px -2px 0 var(--os-bevel-dark),
+    4px 4px 0 var(--os-shadow);
+}
+
+.os-btn:active {
+  transform: translate(1.5px, 1.5px);
+  box-shadow:
+    inset 2px 2px 0 var(--os-bevel-dark),
+    inset -2px -2px 0 var(--os-bevel-light),
+    0 0 0 var(--os-shadow);
+}
+
+.os-btn-primary {
+  background-color: var(--os-titlebar);
+  color: var(--os-titlebar-ink);
+  border: 2px solid var(--os-border);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.35),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.35),
+    2px 2px 0 var(--os-shadow);
+  cursor: pointer;
+  transition: transform 80ms steps(2), box-shadow 80ms steps(2), filter 80ms linear;
+}
+
+.os-btn-primary:hover {
+  transform: translate(-1.5px, -1.5px);
+  filter: brightness(1.08);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.4),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.35),
+    4px 4px 0 var(--os-shadow);
+}
+
+.os-btn-primary:active {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.4), 0 0 0 var(--os-shadow);
+}
+
+/* Interactive Project Cartridge Hover */
+.os-card-interactive {
+  transition: transform 90ms steps(2), box-shadow 90ms steps(2), border-color 90ms linear;
+}
+
+.os-card-interactive:hover {
+  transform: translate(-2px, -2px);
+  border-color: var(--os-titlebar);
+  box-shadow: 6px 6px 0 var(--os-titlebar);
+}
+
+/* Operator Portrait Frame Hover & Subtle Retro Scanlines */
+.os-portrait-frame {
+  transition: transform 90ms steps(2), box-shadow 90ms steps(2), border-color 90ms linear;
+}
+
+.os-portrait-frame:hover {
+  transform: translate(-2px, -2px);
+  border-color: var(--os-titlebar);
+  box-shadow: 5px 5px 0 var(--os-titlebar);
+}
+
+.os-portrait-scanline {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 3px,
+    rgba(0, 0, 0, 0.08) 3px,
+    rgba(0, 0, 0, 0.08) 4px
+  );
+  transition: opacity 120ms steps(2);
+}
+
+.os-portrait-frame:hover .os-portrait-scanline {
+  opacity: 0.15;
+}
+
+.os-arrow-nudge {
+  display: inline-block;
+  transition: transform 90ms steps(2);
+}
+
+.group:hover .os-arrow-nudge {
+  transform: translateX(4px);
+}
+
+.os-media-overlay {
+  opacity: 0;
+  transition: opacity 90ms steps(2);
+}
+
+.group:hover .os-media-overlay {
+  opacity: 1;
+}
+
+/* 2. Stepped Window & Card Entrance Animations */
+@keyframes osWinOpen {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  50% {
+    opacity: 0.75;
+    transform: translateY(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.os-animate-window {
+  animation: osWinOpen 150ms steps(3) both;
+}
+
+@keyframes osCardIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.os-animate-card {
+  animation: osCardIn 160ms steps(3) both;
+}
+
+/* 3. Blinking Pixel Block Cursor & Status LED */
+@keyframes osBlinkCursor {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.os-cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.95em;
+  background-color: currentColor;
+  vertical-align: -0.15em;
+  margin-left: 4px;
+  animation: osBlinkCursor 0.85s steps(1) infinite;
+}
+
+@keyframes osLedPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.os-led {
+  animation: osLedPulse 1.5s steps(2) infinite;
+}
+
+/* 4. Animated Pixel Workstation Screen Bars */
+@keyframes osCodeBar1 {
+  0%, 100% {
+    width: 5px;
+  }
+  33% {
+    width: 9px;
+  }
+  66% {
+    width: 7px;
+  }
+}
+
+@keyframes osCodeBar2 {
+  0%, 100% {
+    width: 8px;
+  }
+  50% {
+    width: 4px;
+  }
+}
+
+.os-pc-bar-1 {
+  animation: osCodeBar1 2s steps(3) infinite;
+}
+
+.os-pc-bar-2 {
+  animation: osCodeBar2 1.5s steps(2) infinite;
+}
+
+/* 5. Subtle Night OS CRT Scanline Sheen */
+.dark .os-crt-surface {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.025) 0px,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
 .blueprint-grid {
   background-image:
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background-size: 16px 16px;
+}
+
+/* Accessibility: Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .os-animate-window,
+  .os-animate-card,
+  .os-cursor,
+  .os-led,
+  .os-pc-bar-1,
+  .os-pc-bar-2 {
+    animation: none !important;
+  }
+  .os-btn,
+  .os-btn-primary,
+  .os-card-interactive,
+  .os-portrait-frame,
+  .os-portrait-scanline,
+  .os-arrow-nudge,
+  .os-media-overlay {
+    transition: none !important;
+  }
+  .os-btn:hover,
+  .os-btn:active,
+  .os-btn-primary:hover,
+  .os-btn-primary:active,
+  .os-card-interactive:hover,
+  .os-portrait-frame:hover {
+    transform: none !important;
+  }
 }

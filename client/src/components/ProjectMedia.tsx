@@ -27,16 +27,16 @@ export function ProjectMedia({
   if (!resolved || hasFailed) {
     return (
       <div
-        className={`${aspectClass} w-full blueprint-grid bg-[var(--surface-subtle)] border border-[var(--line)] flex flex-col items-center justify-center gap-2 text-[var(--ink-faint)] ${compact ? 'p-2' : 'p-4'}`}
+        className={`${aspectClass} w-full os-well blueprint-grid flex flex-col items-center justify-center gap-1.5 text-[var(--ink-faint)] ${compact ? 'p-2' : 'p-4'}`}
       >
         {mediaType === 'video' ? (
-          <Film className={compact ? 'w-4 h-4 opacity-65' : 'w-6 h-6 opacity-60'} />
+          <Film className={compact ? 'w-4 h-4' : 'w-6 h-6'} />
         ) : (
-          <ImageIcon className={compact ? 'w-4 h-4 opacity-65' : 'w-6 h-6 opacity-60'} />
+          <ImageIcon className={compact ? 'w-4 h-4' : 'w-6 h-6'} />
         )}
         {!compact && (
-          <span className="font-mono-spec text-[11px] uppercase tracking-widest">
-            {hasFailed ? 'MEDIA UNAVAILABLE' : `${mediaType.toUpperCase()} PREVIEW`}
+          <span className="font-mono-spec text-[11px] font-bold uppercase tracking-wider">
+            {hasFailed ? 'MEDIA ERROR' : `${mediaType.toUpperCase()}.BMP`}
           </span>
         )}
       </div>
@@ -45,9 +45,7 @@ export function ProjectMedia({
 
   if (mediaType === 'video') {
     return (
-      <div
-        className={`${aspectClass} w-full overflow-hidden border border-[var(--line)] bg-black`}
-      >
+      <div className={`${aspectClass} w-full overflow-hidden os-well bg-black`}>
         <video
           src={resolved}
           controls={interactiveVideo}
@@ -63,15 +61,13 @@ export function ProjectMedia({
   }
 
   return (
-    <div
-      className={`${aspectClass} w-full overflow-hidden border border-[var(--line)] bg-[var(--surface-subtle)]`}
-    >
+    <div className={`${aspectClass} w-full overflow-hidden os-well`}>
       <img
         src={resolved}
         alt={`${projectName} preview`}
         loading="lazy"
         onError={() => setFailedUrl(resolved)}
-        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+        className="w-full h-full object-cover"
       />
     </div>
   );

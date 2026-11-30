@@ -122,7 +122,6 @@ export function AdminProjectDrawer({
       return;
     }
 
-    // Include any uncommitted text in techInput
     const pendingTags = techInput
       .split(',')
       .map((t) => t.trim())
@@ -156,7 +155,7 @@ export function AdminProjectDrawer({
     projectName: projectName.trim() || 'Untitled Project',
     description:
       description.trim() ||
-      'Start typing a description to preview how your project renders on the Technical Broadsheet.',
+      'Start typing a description to preview how your project renders inside PROJECTS.DIR.',
     techStack:
       techStack.length > 0
         ? techStack
@@ -172,30 +171,31 @@ export function AdminProjectDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[1px] flex justify-end"
+      className="fixed inset-0 z-40 bg-black/50 flex justify-end"
       role="dialog"
       aria-modal="true"
       aria-labelledby="drawer-title"
     >
-      <div className="w-full max-w-2xl h-full bg-[var(--surface)] border-l border-[var(--line-strong)] flex flex-col shadow-2xl overflow-hidden">
-        {/* Drawer header */}
-        <div className="px-6 py-4 border-b border-[var(--line)] bg-[var(--surface-elevated)] flex items-center justify-between gap-4">
-          <div>
-            <p className="font-mono-spec text-[11px] uppercase tracking-widest text-[var(--ink-faint)]">
-              {editingProject ? `EDITING RECORD #${editingProject.id}` : 'NEW PROJECT RECORD'}
-            </p>
-            <h2 id="drawer-title" className="font-serif-display text-2xl text-[var(--ink)]">
-              {editingProject ? editingProject.projectName : 'Add Project'}
-            </h2>
+      <div className="w-full max-w-2xl h-full bg-[var(--os-chrome)] border-l-2 border-[var(--os-border)] flex flex-col shadow-[-6px_0_0_rgba(0,0,0,0.35)] overflow-hidden os-animate-window">
+        {/* Classic OS Titlebar */}
+        <div className="bg-[var(--os-titlebar)] text-[var(--os-titlebar-ink)] px-4 py-2.5 border-b-2 border-[var(--os-border)] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <span
+              aria-hidden="true"
+              className="w-3 h-3 shrink-0 bg-[var(--os-chrome)] border border-[var(--os-border)] inline-block"
+            />
+            <span className="font-mono-spec text-xs font-bold tracking-wider truncate">
+              C:\PORTFOLIO\EDIT_PROJECT.EXE
+            </span>
           </div>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setShowPreview((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono-spec border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+              className="os-btn inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono-spec font-bold"
             >
-              {showPreview ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              {showPreview ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
               {showPreview ? 'Hide Preview' : 'Show Preview'}
             </button>
             <button
@@ -203,17 +203,27 @@ export function AdminProjectDrawer({
               onClick={onClose}
               disabled={isSaving || isUploading}
               aria-label="Close editor"
-              className="p-1.5 border border-[var(--line)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:border-[var(--ink)] cursor-pointer"
+              className="w-6 h-6 inline-flex items-center justify-center bg-[var(--os-chrome)] text-[var(--ink)] border border-[var(--os-border)] cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
-        {/* Scrollable body */}
-        <form id="admin-project-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+        {/* Subheader */}
+        <div className="px-5 py-3 border-b-2 border-[var(--os-border)] bg-[var(--os-well)]">
+          <p className="font-mono-spec text-[11px] font-bold text-[var(--ink-faint)]">
+            {editingProject ? `EDITING RECORD #${editingProject.id}` : 'CREATE NEW RECORD'}
+          </p>
+          <h2 id="drawer-title" className="font-pixel text-xl text-[var(--ink)]">
+            {editingProject ? editingProject.projectName : 'Add Project'}
+          </h2>
+        </div>
+
+        {/* Scrollable Form */}
+        <form id="admin-project-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-5">
           {error && (
-            <div className="border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs font-mono-spec text-rose-700 dark:text-rose-300">
+            <div className="border-2 border-rose-700 bg-rose-100 dark:bg-rose-950/60 px-3.5 py-2.5 text-xs font-mono-spec font-bold text-rose-900 dark:text-rose-200">
               {error}
             </div>
           )}
@@ -223,7 +233,7 @@ export function AdminProjectDrawer({
             <div className="sm:col-span-7">
               <label
                 htmlFor="project-name"
-                className="block font-mono-spec text-xs uppercase tracking-wider text-[var(--ink-faint)] mb-1.5"
+                className="block font-mono-spec text-xs font-bold uppercase text-[var(--ink)] mb-1.5"
               >
                 Project Name *
               </label>
@@ -234,15 +244,15 @@ export function AdminProjectDrawer({
                 value={projectName}
                 onChange={(e) => setProjectName(e.target.value)}
                 placeholder="e.g. Distributed Task Queue"
-                className="w-full px-3 py-2 text-sm border border-[var(--line-strong)] bg-[var(--surface-elevated)] text-[var(--ink)] focus:outline-none focus:border-[var(--accent)]"
+                className="w-full px-3 py-2 text-sm os-well text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
               />
             </div>
 
             <div className="sm:col-span-5">
-              <span className="block font-mono-spec text-xs uppercase tracking-wider text-[var(--ink-faint)] mb-1.5">
+              <span className="block font-mono-spec text-xs font-bold uppercase text-[var(--ink)] mb-1.5">
                 Status
               </span>
-              <div className="grid grid-cols-3 border border-[var(--line-strong)] bg-[var(--surface-elevated)]">
+              <div className="grid grid-cols-3 gap-1">
                 {STATUS_OPTIONS.map((opt) => {
                   const active = status === opt;
                   return (
@@ -250,10 +260,8 @@ export function AdminProjectDrawer({
                       key={opt}
                       type="button"
                       onClick={() => setStatus(opt)}
-                      className={`py-2 text-[11px] font-mono-spec uppercase transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-[var(--ink)] text-[var(--surface)]'
-                          : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                      className={`py-2 text-[11px] font-mono-spec font-bold uppercase ${
+                        active ? 'os-btn-primary' : 'os-btn'
                       }`}
                     >
                       {opt}
@@ -268,26 +276,26 @@ export function AdminProjectDrawer({
           <div>
             <label
               htmlFor="project-description"
-              className="block font-mono-spec text-xs uppercase tracking-wider text-[var(--ink-faint)] mb-1.5"
+              className="block font-mono-spec text-xs font-bold uppercase text-[var(--ink)] mb-1.5"
             >
               Description *
             </label>
             <textarea
               id="project-description"
               required
-              rows={5}
+              rows={4}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Explain the problem, system architecture, and measurable outcomes..."
-              className="w-full px-3 py-2 text-sm leading-relaxed border border-[var(--line-strong)] bg-[var(--surface-elevated)] text-[var(--ink)] focus:outline-none focus:border-[var(--accent)]"
+              placeholder="Explain the problem, architecture, and key results..."
+              className="w-full px-3 py-2 text-sm leading-relaxed os-well text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
             />
           </div>
 
-          {/* Tech Stack tags */}
+          {/* Tech Stack */}
           <div>
             <label
               htmlFor="project-tech-input"
-              className="block font-mono-spec text-xs uppercase tracking-wider text-[var(--ink-faint)] mb-1.5"
+              className="block font-mono-spec text-xs font-bold uppercase text-[var(--ink)] mb-1.5"
             >
               Tech Stack
             </label>
@@ -299,12 +307,12 @@ export function AdminProjectDrawer({
                 onChange={(e) => setTechInput(e.target.value)}
                 onKeyDown={handleTechKeyDown}
                 placeholder="Type a tag and press Enter (e.g. TypeScript, PostgreSQL)"
-                className="flex-1 px-3 py-2 text-sm border border-[var(--line-strong)] bg-[var(--surface-elevated)] text-[var(--ink)] focus:outline-none focus:border-[var(--accent)]"
+                className="flex-1 px-3 py-2 text-sm os-well text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
               />
               <button
                 type="button"
                 onClick={commitTechInput}
-                className="inline-flex items-center gap-1 px-3 py-2 text-xs font-mono-spec border border-[var(--line-strong)] bg-[var(--surface-elevated)] text-[var(--ink)] hover:border-[var(--ink)] cursor-pointer"
+                className="os-btn inline-flex items-center gap-1 px-3 py-2 text-xs font-mono-spec font-bold"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add
@@ -316,14 +324,14 @@ export function AdminProjectDrawer({
                 {techStack.map((tag) => (
                   <span
                     key={tag}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono-spec border border-[var(--line)] bg-[var(--surface-elevated)] text-[var(--ink)]"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-mono-spec font-bold border-2 border-[var(--os-border)] bg-[var(--os-card)] text-[var(--ink)]"
                   >
                     {tag}
                     <button
                       type="button"
                       onClick={() => removeTech(tag)}
                       aria-label={`Remove ${tag}`}
-                      className="text-[var(--ink-faint)] hover:text-rose-600 cursor-pointer"
+                      className="text-[var(--ink-faint)] hover:text-rose-700 cursor-pointer"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -337,7 +345,7 @@ export function AdminProjectDrawer({
           <div>
             <label
               htmlFor="project-repo"
-              className="block font-mono-spec text-xs uppercase tracking-wider text-[var(--ink-faint)] mb-1.5"
+              className="block font-mono-spec text-xs font-bold uppercase text-[var(--ink)] mb-1.5"
             >
               Repository URL (Optional)
             </label>
@@ -347,24 +355,22 @@ export function AdminProjectDrawer({
               value={repoUrl}
               onChange={(e) => setRepoUrl(e.target.value)}
               placeholder="https://github.com/username/repository"
-              className="w-full px-3 py-2 text-sm border border-[var(--line-strong)] bg-[var(--surface-elevated)] text-[var(--ink)] focus:outline-none focus:border-[var(--accent)]"
+              className="w-full px-3 py-2 text-sm os-well text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
             />
           </div>
 
           {/* Media: Upload File OR External URL */}
-          <div className="border border-[var(--line)] bg-[var(--surface-elevated)] p-4 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--line)]">
-              <span className="font-mono-spec text-xs uppercase tracking-wider text-[var(--ink-faint)]">
+          <div className="os-well p-4 space-y-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b-2 border-dashed border-[var(--line)]">
+              <span className="font-mono-spec text-xs font-bold uppercase text-[var(--ink)]">
                 Project Media (Image / Video)
               </span>
-              <div className="flex items-center gap-1 font-mono-spec text-xs">
+              <div className="flex items-center gap-1.5 font-mono-spec text-xs">
                 <button
                   type="button"
                   onClick={() => setMediaMode('upload')}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 border cursor-pointer ${
-                    mediaMode === 'upload'
-                      ? 'bg-[var(--ink)] text-[var(--surface)] border-[var(--ink)]'
-                      : 'border-[var(--line)] text-[var(--ink-muted)]'
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 font-bold ${
+                    mediaMode === 'upload' ? 'os-btn-primary' : 'os-btn'
                   }`}
                 >
                   <Upload className="w-3 h-3" />
@@ -373,10 +379,8 @@ export function AdminProjectDrawer({
                 <button
                   type="button"
                   onClick={() => setMediaMode('url')}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 border cursor-pointer ${
-                    mediaMode === 'url'
-                      ? 'bg-[var(--ink)] text-[var(--surface)] border-[var(--ink)]'
-                      : 'border-[var(--line)] text-[var(--ink-muted)]'
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 font-bold ${
+                    mediaMode === 'url' ? 'os-btn-primary' : 'os-btn'
                   }`}
                 >
                   <LinkIcon className="w-3 h-3" />
@@ -386,8 +390,8 @@ export function AdminProjectDrawer({
             </div>
 
             {mediaMode === 'upload' ? (
-              <div className="space-y-3">
-                <label className="block border border-dashed border-[var(--line-strong)] bg-[var(--surface)] p-5 text-center cursor-pointer hover:border-[var(--accent)] transition-colors">
+              <div className="space-y-2.5">
+                <label className="block border-2 border-dashed border-[var(--os-border)] bg-[var(--os-card)] p-4 text-center cursor-pointer hover:bg-[var(--os-chrome)]/40">
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -396,8 +400,8 @@ export function AdminProjectDrawer({
                     onChange={(e) => handleFileChange(e.target.files?.[0])}
                     className="hidden"
                   />
-                  <Upload className="w-5 h-5 mx-auto text-[var(--ink-faint)]" />
-                  <p className="mt-2 text-xs font-mono-spec text-[var(--ink)]">
+                  <Upload className="w-5 h-5 mx-auto text-[var(--accent)]" />
+                  <p className="mt-2 text-xs font-mono-spec font-bold text-[var(--ink)]">
                     {isUploading ? 'UPLOADING MEDIA...' : 'Click to choose an image or video file'}
                   </p>
                   <p className="mt-1 text-[11px] text-[var(--ink-faint)]">
@@ -406,7 +410,7 @@ export function AdminProjectDrawer({
                 </label>
 
                 {uploadInfo && (
-                  <p className="font-mono-spec text-xs text-emerald-700 dark:text-emerald-300">
+                  <p className="font-mono-spec text-xs font-bold text-emerald-800 dark:text-emerald-300">
                     ✓ {uploadInfo}
                   </p>
                 )}
@@ -416,7 +420,7 @@ export function AdminProjectDrawer({
                 <div className="sm:col-span-8">
                   <label
                     htmlFor="project-media-url"
-                    className="block font-mono-spec text-[11px] uppercase text-[var(--ink-faint)] mb-1"
+                    className="block font-mono-spec text-[11px] font-bold uppercase text-[var(--ink-faint)] mb-1"
                   >
                     Media URL
                   </label>
@@ -426,13 +430,13 @@ export function AdminProjectDrawer({
                     value={mediaUrl}
                     onChange={(e) => setMediaUrl(e.target.value)}
                     placeholder="https://... or /uploads/..."
-                    className="w-full px-3 py-2 text-sm border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] focus:outline-none focus:border-[var(--accent)]"
+                    className="w-full px-3 py-2 text-sm bg-[var(--os-card)] border-2 border-[var(--os-border)] text-[var(--ink)]"
                   />
                 </div>
                 <div className="sm:col-span-4">
                   <label
                     htmlFor="project-media-type"
-                    className="block font-mono-spec text-[11px] uppercase text-[var(--ink-faint)] mb-1"
+                    className="block font-mono-spec text-[11px] font-bold uppercase text-[var(--ink-faint)] mb-1"
                   >
                     Media Type
                   </label>
@@ -440,7 +444,7 @@ export function AdminProjectDrawer({
                     id="project-media-type"
                     value={mediaType}
                     onChange={(e) => setMediaType(e.target.value as MediaType)}
-                    className="w-full px-3 py-2 text-sm border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] focus:outline-none focus:border-[var(--accent)]"
+                    className="w-full px-3 py-2 text-sm bg-[var(--os-card)] border-2 border-[var(--os-border)] text-[var(--ink)]"
                   >
                     <option value="image">Image</option>
                     <option value="video">Video</option>
@@ -452,7 +456,7 @@ export function AdminProjectDrawer({
             {mediaUrl && (
               <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--line)] text-xs font-mono-spec">
                 <span className="truncate text-[var(--ink-muted)]">
-                  Active ({mediaType}): {mediaUrl}
+                  ACTIVE ({mediaType}): {mediaUrl}
                 </span>
                 <button
                   type="button"
@@ -460,7 +464,7 @@ export function AdminProjectDrawer({
                     setMediaUrl('');
                     setUploadInfo(null);
                   }}
-                  className="shrink-0 inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+                  className="shrink-0 inline-flex items-center gap-1 font-bold text-rose-700 dark:text-rose-400 hover:underline cursor-pointer"
                 >
                   <Trash2 className="w-3 h-3" />
                   Clear
@@ -469,11 +473,11 @@ export function AdminProjectDrawer({
             )}
           </div>
 
-          {/* Live Technical Broadsheet Card Preview */}
+          {/* Live Pixel OS Card Preview */}
           {showPreview && (
-            <div className="pt-2 space-y-2.5">
-              <p className="font-mono-spec text-xs uppercase tracking-widest text-[var(--ink-faint)]">
-                LIVE BROADSHEET CARD PREVIEW
+            <div className="pt-1 space-y-2.5">
+              <p className="font-mono-spec text-xs font-bold uppercase tracking-wider text-[var(--ink)]">
+                LIVE PROJECTS.DIR PREVIEW
               </p>
               <ProjectBroadsheetCard project={previewProject} index={0} previewMode />
             </div>
@@ -481,12 +485,12 @@ export function AdminProjectDrawer({
         </form>
 
         {/* Footer actions */}
-        <div className="px-6 py-4 border-t border-[var(--line)] bg-[var(--surface-elevated)] flex items-center justify-end gap-3">
+        <div className="px-5 py-3.5 border-t-2 border-[var(--os-border)] bg-[var(--os-chrome)] flex items-center justify-end gap-2.5">
           <button
             type="button"
             onClick={onClose}
             disabled={isSaving || isUploading}
-            className="px-4 py-2 text-xs font-mono-spec border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--ink)] cursor-pointer disabled:opacity-50"
+            className="os-btn px-4 py-2 text-xs font-mono-spec font-bold disabled:opacity-50"
           >
             Cancel
           </button>
@@ -494,7 +498,7 @@ export function AdminProjectDrawer({
             type="submit"
             form="admin-project-form"
             disabled={isSaving || isUploading}
-            className="px-5 py-2 text-xs font-mono-spec bg-[var(--ink)] text-[var(--surface)] border border-[var(--ink)] hover:opacity-90 cursor-pointer disabled:opacity-50"
+            className="os-btn-primary px-5 py-2 text-xs font-mono-spec font-bold disabled:opacity-50"
           >
             {isSaving
               ? 'Saving...'

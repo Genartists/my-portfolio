@@ -23,8 +23,10 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
 
   if (status === 'checking') {
     return (
-      <div className="min-h-screen bg-[var(--surface)] text-[var(--ink-faint)] flex items-center justify-center font-mono-spec text-xs">
-        VERIFYING ADMIN SESSION...
+      <div className="min-h-screen os-desktop-bg flex items-center justify-center p-4">
+        <div className="os-window px-6 py-4 font-mono-spec text-xs font-bold text-[var(--ink)]">
+          VERIFYING ADMIN.EXE SESSION...
+        </div>
       </div>
     );
   }

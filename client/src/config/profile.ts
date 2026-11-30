@@ -1,46 +1,43 @@
 /**
- * Centralized profile copy for the Technical Broadsheet portfolio.
- * Customize any text, links, specs, or credentials here in one place.
+ * Centralized profile copy for PORTFOLIO_OS.
+ * Customize any text, links, or resume file path here in one place.
  */
-export interface NavSection {
-  id: string;
-  code: string;
+export interface NavRoute {
+  to: string;
   label: string;
+  file: string;
 }
 
-export const PORTFOLIO_SECTIONS: NavSection[] = [
-  { id: 'overview', code: '00', label: 'OVERVIEW' },
-  { id: 'projects', code: '01', label: 'PROJECTS' },
-  { id: 'specs', code: '02', label: 'SYSTEM SPECS' },
-  { id: 'credentials', code: '03', label: 'CREDENTIALS' },
-  { id: 'contact', code: '04', label: 'CONTACT' },
+export const PORTFOLIO_NAV: NavRoute[] = [
+  { to: '/', label: 'OVERVIEW', file: 'README.TXT' },
+  { to: '/projects', label: 'PROJECTS', file: 'PROJECTS.DIR' },
+  { to: '/resume', label: 'RESUME', file: 'RESUME.PDF' },
+  { to: '/contact', label: 'CONTACT', file: 'CONTACT.MSG' },
 ];
 
-export interface SpecGroup {
-  code: string;
-  label: string;
-  items: string[];
-  notes: string;
-}
-
-export interface CredentialItem {
-  code: string;
-  period: string;
-  title: string;
-  organization: string;
-  highlights: string[];
-}
-
 export const PROFILE = {
-  docId: 'PORTFOLIO-SPEC-01',
+  docId: 'PORTFOLIO-OS-01',
   revision: 'REV 2026.11',
   name: 'Harry Le',
   role: 'Full-Stack Software Developer',
+  typingRoles: [
+    'Full-Stack Software Developer',
+    'TypeScript & React Builder',
+    'Node.js & PostgreSQL Engineer',
+    'Open to Co-op Opportunities',
+  ],
   location: 'Toronto, Ontario',
   availability: 'Available for Opportunities',
-  headline: 'Building resilient full-stack systems with editorial clarity.',
-  summary:
-    'Software developer focused on clean APIs, relational data modeling, and responsive web interfaces. Replace this short overview in client/src/config/profile.ts with your own introduction.',
+  avatarUrl: '/avatar.jpg',
+  avatarBadge: 'ID #001',
+  headline: 'Welcome to my personal spaces!',
+  summary: [
+    "I'm Harry — a Tech nerd who love to explore new tech things and has a soft spot for turning ideas into things people can actually click around in. I'll always happily lose an entire weekend tuning learning about new tech stuff or experiment new stuff just to see what happens.",
+    "Skills Ontario Coding Finalist somehow, no matter what I start with, I always end up deep in a code editor with way too many terminal tabs open.",
+    "When I'm not coding, you can usually catch me hitting the gym or getting lost in a good movie.",
+  ].join('\n\n'),
+  currentFocus:
+    'Shipping TypeScript, React, Express, and PostgreSQL builds with strong automated test coverage, and actively looking for software engineering & co-op roles in Toronto.',
   metrics: [
     { label: 'Focus', value: 'Full-Stack & APIs' },
     { label: 'Primary Stack', value: 'TS · Node · SQL' },
@@ -50,53 +47,6 @@ export const PROFILE = {
     email: 'hl.lehaof@gmail.com',
     github: 'https://github.com/Genartists',
     linkedin: 'https://www.linkedin.com/in/haophle/',
-    resumeUrl: '#',
+    resumeUrl: '/HarryLe_Resume.pdf',
   },
-  specGroups: [
-    {
-      code: 'SPEC-01',
-      label: 'Languages',
-      items: ['TypeScript', 'JavaScript', 'Java', 'Python', 'SQL'],
-      notes: 'Typed web apps, backend services, and algorithmic problem solving.',
-    },
-    {
-      code: 'SPEC-02',
-      label: 'Frontend & UI',
-      items: ['React', 'Tailwind CSS', 'Vite', 'SWR', 'HTML / CSS'],
-      notes: 'Accessible, responsive interfaces backed by clean client caching.',
-    },
-    {
-      code: 'SPEC-03',
-      label: 'Backend & APIs',
-      items: ['Node.js', 'Express.js', 'REST APIs', 'JWT Auth', 'Docker'],
-      notes: 'Validated endpoints, relational persistence, and containerized local dev.',
-    },
-    {
-      code: 'SPEC-04',
-      label: 'Databases & Tooling',
-      items: ['PostgreSQL', 'MySQL', 'MongoDB', 'Git', 'Playwright'],
-      notes: 'Schema design, parameterized SQL, version control, and E2E testing.',
-    },
-  ] satisfies SpecGroup[],
-  credentials: [
-    {
-      code: 'EDU-01',
-      period: '2024 — 2027',
-      title: 'Your Degree or Diploma Program',
-      organization: 'Your Institution · City',
-      highlights: [
-        'Highlight GPA, honours, or academic standing here.',
-        'Key coursework: Data Structures & Algorithms, System Design, Database Programming.',
-      ],
-    },
-    {
-      code: 'ACH-01',
-      period: '2025',
-      title: 'Featured Award or Certification',
-      organization: 'Competition or Issuing Body',
-      highlights: [
-        'Add a brief one-line outcome or placement detail you want reviewers to notice.',
-      ],
-    },
-  ] satisfies CredentialItem[],
 } as const;
