@@ -1,34 +1,18 @@
-import axios from "axios";
+import axios from 'axios';
+import type { Project } from '../types/project';
 
-const BASE_URL = import.meta.env.DEV ? "http://localhost:5001/api/public" : "";
+export type { Project };
 
-export interface Project {
-    id: string;
-    projectName: string;
-    description: string;
-    techStack: string[];
-    status: string;
-    repoUrl: string;
-    mediaUrl: string;
-    mediaType: string;
-}
+const BASE_URL_PUBLIC = import.meta.env.DEV
+  ? 'http://localhost:5001/api/public'
+  : '/api/public';
 
 export async function getProjects(): Promise<Project[]> {
-    try {
-        const res = await axios.get(`${BASE_URL}/projects`);
-        return res.data;
-    }catch (error) {
-        console.error("Error fetching projects:", error);
-        throw error;
-    }
+  const res = await axios.get<Project[]>(`${BASE_URL_PUBLIC}/projects`);
+  return res.data;
 }
 
 export async function getProjectById(id: string): Promise<Project> {
-    try {
-        const res = await axios.get(`${BASE_URL}/projects/${id}`);
-        return res.data;
-    } catch (error) {
-        console.error(`Error fetching project with ID ${id}:`, error);
-        throw error;
-    }
+  const res = await axios.get<Project>(`${BASE_URL_PUBLIC}/projects/${id}`);
+  return res.data;
 }

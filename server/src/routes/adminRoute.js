@@ -6,6 +6,7 @@ import {
   getProjectById,
   updateProject,
 } from '../models/projectModel.js';
+import { handleSingleMediaUpload } from '../middleware/uploadMedia.js';
 import { parseId, validateProjectPayload } from '../utils/projectValidation.js';
 
 const router = Router();
@@ -15,8 +16,21 @@ router.get('/me', (req, res) => {
   res.json({ authenticated: true, admin: req.admin });
 });
 
-// GET /api/admin/projects - List all projects
-router.get('/projects', async (req, res) => {
+// POST /api/admin/upload - Upload a project image or video
+router.post('/upload', handleSingleMediaUpload, (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ error: 'No file provided' });
+  }
+  const mediaType = req.file.mimetype.startsWith('video/') ? 'video' : 'image';
+  res.status(201).json({
+    mediaUrl: `/uploads/${req.file.filename}`,
+    mediaType,
+    originalName: req.file.originalname,
+  });
+});
+
+// GET /api/admin/projects - List all projects (including archived)
+router.get('/projects', async (_req, res) => {
   try {
     const projects = await getAllProjects();
     res.json(projects);

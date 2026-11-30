@@ -1,4 +1,4 @@
-import { query } from '../db/pool.js';
+import { query } from "../db/pool.js";
 
 function mapProjectRow(row) {
   if (!row) return null;
@@ -28,7 +28,7 @@ export async function getPublishedProjects() {
   const { rows } = await query(
     `SELECT * FROM projects
      WHERE is_published = TRUE
-     ORDER BY sort_order ASC, id ASC`
+     ORDER BY sort_order ASC, id ASC`,
   );
   return rows.map(mapProjectRow);
 }
@@ -38,7 +38,7 @@ export async function getPublishedProjectById(id) {
   const { rows } = await query(
     `SELECT * FROM projects
      WHERE id = $1 AND is_published = TRUE`,
-    [id]
+    [id],
   );
   return mapProjectRow(rows[0]);
 }
@@ -47,7 +47,7 @@ export async function getPublishedProjectById(id) {
 export async function getAllProjects() {
   const { rows } = await query(
     `SELECT * FROM projects
-     ORDER BY sort_order ASC, id ASC`
+     ORDER BY sort_order ASC, id ASC`,
   );
   return rows.map(mapProjectRow);
 }
@@ -56,7 +56,7 @@ export async function getProjectById(id) {
   const { rows } = await query(
     `SELECT * FROM projects
      WHERE id = $1`,
-    [id]
+    [id],
   );
   return mapProjectRow(rows[0]);
 }
@@ -75,20 +75,20 @@ export async function createProject(data) {
     RETURNING *`,
     [
       data.heading,
-      data.tagline ?? '',
-      data.status ?? 'completed',
+      data.tagline ?? "",
+      data.status ?? "completed",
       data.isPublished ?? true,
       data.description,
-      data.architecture ?? '',
-      data.outcome ?? '',
+      data.architecture ?? "",
+      data.outcome ?? "",
       data.techStack ?? [],
       data.mediaUrl ?? null,
-      data.mediaType ?? 'image',
+      data.mediaType ?? "image",
       data.liveUrl ?? null,
       data.repoUrl ?? null,
-      data.dateLabel ?? '',
+      data.dateLabel ?? "",
       data.sortOrder ?? 0,
-    ]
+    ],
   );
   return mapProjectRow(rows[0]);
 }
@@ -128,12 +128,12 @@ export async function updateProject(id, data) {
       data.dateLabel ?? null,
       data.sortOrder ?? null,
       id,
-    ]
+    ],
   );
   return mapProjectRow(rows[0]);
 }
 
 export async function deleteProject(id) {
-  const { rowCount } = await query('DELETE FROM projects WHERE id = $1', [id]);
+  const { rowCount } = await query("DELETE FROM projects WHERE id = $1", [id]);
   return rowCount > 0;
 }

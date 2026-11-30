@@ -7,8 +7,7 @@ import { parseId } from '../utils/projectValidation.js';
 
 const router = Router();
 
-// GET /api/public - List all published projects
-router.get('/projects', async (req, res) => {
+async function handleListProjects(_req, res) {
   try {
     const data = await getPublishedProjects();
     res.json(data);
@@ -16,10 +15,9 @@ router.get('/projects', async (req, res) => {
     console.error('Error fetching projects:', err);
     res.status(500).json({ error: 'Failed to load projects' });
   }
-});
+}
 
-// GET /api/public/:id - Get single published project by ID
-router.get('/:id', async (req, res) => {
+async function handleGetProjectById(req, res) {
   const id = parseId(req.params.id);
   if (!id) {
     return res.status(400).json({ error: 'Invalid project ID' });
@@ -35,6 +33,14 @@ router.get('/:id', async (req, res) => {
     console.error('Error fetching project:', err);
     res.status(500).json({ error: 'Failed to load project' });
   }
-});
+}
+
+// Primary routes matching client/src/api/portfolioAPI.ts
+router.get('/projects', handleListProjects);
+router.get('/projects/:id', handleGetProjectById);
+
+// Compatibility aliases
+router.get('/', handleListProjects);
+router.get('/:id', handleGetProjectById);
 
 export default router;
