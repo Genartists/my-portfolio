@@ -6,9 +6,11 @@ import { OsLayout } from '../components/OsLayout';
 import { ProjectMedia } from '../components/ProjectMedia';
 import { StatusBadge } from '../components/StatusBadge';
 import { TypingText } from '../components/TypingText';
-import { PROFILE } from '../config/profile';
+import { OS_DOC_ID } from '../config/navigation';
+import { useProfile } from '../hooks/useProfile';
 
 export function ProjectDetailPage() {
+  const { profile } = useProfile();
   const { id } = useParams<{ id: string }>();
   const paddedId = (id ?? '00').padStart(2, '0');
   const filePath = `C:\\PORTFOLIO\\PROJECTS\\PRJ_${paddedId}\\SPEC.TXT`;
@@ -30,7 +32,7 @@ export function ProjectDetailPage() {
         <span>
           {project
             ? `RECORD #${project.id} · ${project.mediaType.toUpperCase()}`
-            : PROFILE.docId}
+            : (profile?.docId ?? OS_DOC_ID)}
         </span>
       }
     >

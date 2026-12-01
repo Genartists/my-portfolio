@@ -27,3 +27,15 @@ CREATE TRIGGER trg_projects_updated_at
   BEFORE UPDATE ON projects
   FOR EACH ROW
   EXECUTE FUNCTION set_updated_at();
+
+CREATE TABLE IF NOT EXISTS site_profile (
+  id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  data JSONB NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+DROP TRIGGER IF EXISTS trg_site_profile_updated_at ON site_profile;
+CREATE TRIGGER trg_site_profile_updated_at
+  BEFORE UPDATE ON site_profile
+  FOR EACH ROW
+  EXECUTE FUNCTION set_updated_at();

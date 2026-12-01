@@ -6,8 +6,13 @@ import {
   getProjectById,
   updateProject,
 } from '../models/projectModel.js';
-import { handleSingleMediaUpload } from '../middleware/uploadMedia.js';
+import { getSiteProfile, upsertSiteProfile } from '../models/profileModel.js';
+import {
+  handleResumePdfUpload,
+  handleSingleMediaUpload,
+} from '../middleware/uploadMedia.js';
 import { parseId, validateProjectPayload } from '../utils/projectValidation.js';
+import { validateProfilePayload } from '../utils/profileValidation.js';
 
 const router = Router();
 
@@ -16,7 +21,7 @@ router.get('/me', (req, res) => {
   res.json({ authenticated: true, admin: req.admin });
 });
 
-// POST /api/admin/upload - Upload a project image or video
+// POST /api/admin/upload - Upload a project image/video or avatar image
 router.post('/upload', handleSingleMediaUpload, (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: 'No file provided' });
@@ -28,6 +33,47 @@ router.post('/upload', handleSingleMediaUpload, (req, res) => {
     originalName: req.file.originalname,
   });
 });
+
+// POST /api/admin/upload-resume - Upload a resume PDF
+router.post('/upload-resume', handleResumePdfUpload, (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ error: 'No PDF file provided' });
+  }
+  res.status(201).json({
+    resumeUrl: `/uploads/${req.file.filename}`,
+    originalName: req.file.originalname,
+  });
+});
+
+// GET /api/admin/profile - Fetch editable profile config
+router.get('/profile', async (_req, res) => {
+  try {
+    const profile = await getSiteProfile();
+    res.json(profile);
+  } catch (err) {
+    console.error('Error fetching admin profile:', err);
+    res.status(500).json({ error: 'Failed to load profile' });
+  }
+});
+
+// PUT & PATCH /api/admin/profile - Save editable profile config
+async function handleUpdateProfile(req, res) {
+  const { data, error } = validateProfilePayload(req.body);
+  if (error) {
+    return res.status(400).json({ error });
+  }
+
+  try {
+    const saved = await upsertSiteProfile(data);
+    res.json(saved);
+  } catch (err) {
+    console.error('Error updating profile:', err);
+    res.status(500).json({ error: 'Failed to update profile' });
+  }
+}
+
+router.put('/profile', handleUpdateProfile);
+router.patch('/profile', handleUpdateProfile);
 
 // GET /api/admin/projects - List all projects (including archived)
 router.get('/projects', async (_req, res) => {

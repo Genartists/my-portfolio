@@ -21,6 +21,7 @@ const ALLOWED_MIME_TYPES = new Set([
 ]);
 
 const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB
+const MAX_RESUME_SIZE_BYTES = 15 * 1024 * 1024; // 15 MB
 
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, UPLOADS_DIR),
@@ -47,6 +48,19 @@ const upload = multer({
   },
 });
 
+const resumeUpload = multer({
+  storage,
+  limits: { fileSize: MAX_RESUME_SIZE_BYTES },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (file.mimetype === "application/pdf" || ext === ".pdf") {
+      cb(null, true);
+    } else {
+      cb(new Error("Unsupported file type. Only PDF files are allowed."));
+    }
+  },
+});
+
 export function handleSingleMediaUpload(req, res, next) {
   upload.single("file")(req, res, (err) => {
     if (!err) return next();
@@ -56,5 +70,17 @@ export function handleSingleMediaUpload(req, res, next) {
         .json({ error: "File too large (maximum size is 50 MB)" });
     }
     return res.status(400).json({ error: err.message || "File upload failed" });
+  });
+}
+
+export function handleResumePdfUpload(req, res, next) {
+  resumeUpload.single("file")(req, res, (err) => {
+    if (!err) return next();
+    if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
+      return res
+        .status(400)
+        .json({ error: "PDF too large (maximum size is 15 MB)" });
+    }
+    return res.status(400).json({ error: err.message || "Resume upload failed" });
   });
 }

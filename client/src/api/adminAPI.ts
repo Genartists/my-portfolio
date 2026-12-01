@@ -1,4 +1,5 @@
 import axios from 'axios';
+import type { ResumeUploadResponse, SiteProfile } from '../types/profile';
 import type {
   PartialProjectPayload,
   Project,
@@ -6,7 +7,14 @@ import type {
   UploadResponse,
 } from '../types/project';
 
-export type { PartialProjectPayload, Project, ProjectPayload, UploadResponse };
+export type {
+  PartialProjectPayload,
+  Project,
+  ProjectPayload,
+  ResumeUploadResponse,
+  SiteProfile,
+  UploadResponse,
+};
 
 const BASE_URL_ADMIN = import.meta.env.DEV
   ? 'http://localhost:5001/api/admin'
@@ -78,6 +86,23 @@ export async function uploadMedia(file: File): Promise<UploadResponse> {
   const formData = new FormData();
   formData.append('file', file);
   const res = await api.post<UploadResponse>('/upload', formData);
+  return res.data;
+}
+
+export async function uploadResumePdf(file: File): Promise<ResumeUploadResponse> {
+  const formData = new FormData();
+  formData.append('file', file);
+  const res = await api.post<ResumeUploadResponse>('/upload-resume', formData);
+  return res.data;
+}
+
+export async function getAdminProfile(): Promise<SiteProfile> {
+  const res = await api.get<SiteProfile>('/profile');
+  return res.data;
+}
+
+export async function updateAdminProfile(payload: SiteProfile): Promise<SiteProfile> {
+  const res = await api.put<SiteProfile>('/profile', payload);
   return res.data;
 }
 

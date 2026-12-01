@@ -2,12 +2,14 @@ import { useState } from 'react';
 import useSWR from 'swr';
 import {
   ArrowUpRight,
+  FolderOpen,
   LogOut,
   Pencil,
   Plus,
   RefreshCw,
   Search,
   Trash2,
+  UserCog,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -17,6 +19,7 @@ import {
   logout,
   updateProject,
 } from '../api/adminAPI';
+import { AdminProfileEditor } from '../components/AdminProfileEditor';
 import { AdminProjectDrawer } from '../components/AdminProjectDrawer';
 import { DeleteConfirmModal } from '../components/DeleteConfirmModal';
 import { OsWindow } from '../components/OsWindow';
@@ -28,10 +31,12 @@ import { useTheme } from '../hooks/useTheme';
 import type { Project, ProjectPayload, ProjectStatus } from '../types/project';
 
 type StatusFilter = 'all' | ProjectStatus;
+type AdminSection = 'projects' | 'profile';
 
 export function AdminDashboardPage() {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
+  const [activeSection, setActiveSection] = useState<AdminSection>('projects');
 
   const {
     data: projects,
@@ -141,14 +146,63 @@ export function AdminDashboardPage() {
           title="C:\PORTFOLIO\ADMIN.EXE"
           footer={
             <>
-              <span>{filtered.length} SHOWN / {counts.all} TOTAL</span>
+              <span>
+                {activeSection === 'projects'
+                  ? `${filtered.length} SHOWN / ${counts.all} TOTAL`
+                  : 'PROFILE.CFG · 4 SECTIONS READY'}
+              </span>
               <span>WRITE ACCESS ENABLED</span>
             </>
           }
         >
           <div className="space-y-6">
-            {/* Header & Primary Action */}
-            <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b-2 border-dashed border-[var(--line)]">
+            {/* Admin Workspace Mode Switcher: Modify Projects vs Modify Profile */}
+            <div
+              className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b-2 border-[var(--os-border)]"
+              role="tablist"
+              aria-label="Admin workspace sections"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeSection === 'projects'}
+                  onClick={() => setActiveSection('projects')}
+                  className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-mono-spec font-bold uppercase ${
+                    activeSection === 'projects' ? 'os-btn-primary' : 'os-btn'
+                  }`}
+                >
+                  <FolderOpen className="w-3.5 h-3.5" />
+                  Modify Projects
+                </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeSection === 'profile'}
+                  onClick={() => setActiveSection('profile')}
+                  className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-mono-spec font-bold uppercase ${
+                    activeSection === 'profile' ? 'os-btn-primary' : 'os-btn'
+                  }`}
+                >
+                  <UserCog className="w-3.5 h-3.5" />
+                  Modify Profile
+                </button>
+              </div>
+
+              <span className="font-mono-spec text-[11px] font-bold text-[var(--ink-faint)]">
+                {activeSection === 'projects'
+                  ? 'MODULE: PROJECTS.DIR'
+                  : 'MODULE: PROFILE.CFG'}
+              </span>
+            </div>
+
+            {activeSection === 'profile' ? (
+              <AdminProfileEditor />
+            ) : (
+              <>
+                {/* Header & Primary Action */}
+                <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b-2 border-dashed border-[var(--line)]">
               <div>
                 <p className="font-mono-spec text-xs font-bold uppercase text-[var(--accent)]">
                   &gt; CONTENT MANAGER
@@ -379,6 +433,8 @@ export function AdminDashboardPage() {
                 </tbody>
               </table>
             </div>
+              </>
+            )}
           </div>
         </OsWindow>
       </main>

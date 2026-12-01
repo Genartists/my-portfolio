@@ -1,15 +1,52 @@
-import { ArrowUpRight, FileDown, Mail } from 'lucide-react';
+import { ArrowUpRight, FileDown, Mail, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { resolveMediaUrl } from '../api/media';
 import { OsLayout } from '../components/OsLayout';
 import { TypingText } from '../components/TypingText';
-import { PROFILE } from '../config/profile';
+import { useProfile } from '../hooks/useProfile';
 
 export function ResumePage() {
+  const { profile, error, isLoading, mutate } = useProfile();
+
+  if (!profile) {
+    return (
+      <OsLayout
+        activePathLabel="C:\PORTFOLIO\RESUME.PDF"
+        activeWindowLabel="RESUME.PDF"
+      >
+        {error && !isLoading ? (
+          <div className="border-2 border-rose-700 bg-rose-100 dark:bg-rose-950/50 p-5 flex flex-wrap items-center justify-between gap-4">
+            <span className="font-mono-spec text-xs font-bold text-rose-900 dark:text-rose-200">
+              ERR_PROFILE_UNREACHABLE — Could not load resume configuration.
+            </span>
+            <button
+              type="button"
+              onClick={() => void mutate()}
+              className="os-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono-spec font-bold"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              RETRY
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 flex-1" aria-busy="true">
+            <div className="xl:col-span-8 bg-[var(--os-card)] border-2 border-[var(--os-border)] h-[520px] animate-pulse" />
+            <div className="xl:col-span-4 bg-[var(--os-card)] border-2 border-[var(--os-border)] h-80 animate-pulse" />
+          </div>
+        )}
+      </OsLayout>
+    );
+  }
+
+  const resumeHref = resolveMediaUrl(profile.links.resumeUrl) ?? '/HarryLe_Resume.pdf';
+  const fileLabel = (profile.links.resumeUrl.split('/').pop() || 'RESUME.PDF').toUpperCase();
+  const downloadName = `${profile.name.replace(/\s+/g, '') || 'Resume'}_Resume.pdf`;
+
   return (
     <OsLayout
       activePathLabel="C:\PORTFOLIO\RESUME.PDF"
       activeWindowLabel="RESUME.PDF"
-      statusRight={<span>DOCUMENT: HARRYLE_RESUME.PDF · READ-ONLY</span>}
+      statusRight={<span>DOCUMENT: {fileLabel} · READ-ONLY</span>}
     >
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start flex-1">
         {/* Left 8 cols: Embedded PDF Viewer */}
@@ -20,7 +57,8 @@ export function ResumePage() {
             </p>
             <h1 className="mt-1 font-pixel text-2xl sm:text-3xl text-[var(--ink)]">
               <TypingText
-                phrases={[`${PROFILE.name} — Resume`]}
+                key={profile.name}
+                phrases={[`${profile.name} — Resume`]}
                 loop={false}
                 typeSpeedMs={26}
                 hideCursorOnDone
@@ -32,8 +70,8 @@ export function ResumePage() {
           <div className="bg-[var(--os-chrome)] border-2 border-[var(--os-border)] shadow-[4px_4px_0_var(--os-shadow)] p-2">
             <div className="os-well overflow-hidden bg-white">
               <iframe
-                src={PROFILE.links.resumeUrl}
-                title={`${PROFILE.name} Resume PDF`}
+                src={resumeHref}
+                title={`${profile.name} Resume PDF`}
                 className="w-full h-[700px] border-0 block"
               />
             </div>
@@ -53,15 +91,15 @@ export function ResumePage() {
           <div className="p-5 space-y-5">
             <div className="space-y-2.5">
               <a
-                href={PROFILE.links.resumeUrl}
-                download="HarryLe_Resume.pdf"
+                href={resumeHref}
+                download={downloadName}
                 className="w-full os-btn-primary inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-mono-spec font-bold"
               >
                 <FileDown className="w-4 h-4" />
                 Download PDF
               </a>
               <a
-                href={PROFILE.links.resumeUrl}
+                href={resumeHref}
                 target="_blank"
                 rel="noreferrer"
                 className="w-full os-btn inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-mono-spec font-bold"
@@ -74,7 +112,7 @@ export function ResumePage() {
                 className="w-full os-btn inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-mono-spec font-bold"
               >
                 <Mail className="w-3.5 h-3.5" />
-                Contact {PROFILE.name}
+                Contact {profile.name}
               </Link>
             </div>
 
@@ -84,20 +122,20 @@ export function ResumePage() {
               </p>
               <div className="flex justify-between gap-2">
                 <span className="text-[var(--ink-faint)]">NAME</span>
-                <span className="font-bold text-right">{PROFILE.name}</span>
+                <span className="font-bold text-right">{profile.name}</span>
               </div>
               <div className="flex justify-between gap-2">
                 <span className="text-[var(--ink-faint)]">ROLE</span>
-                <span className="font-bold text-right">{PROFILE.role}</span>
+                <span className="font-bold text-right">{profile.role}</span>
               </div>
               <div className="flex justify-between gap-2">
                 <span className="text-[var(--ink-faint)]">LOCATION</span>
-                <span className="font-bold text-right">{PROFILE.location}</span>
+                <span className="font-bold text-right">{profile.location}</span>
               </div>
               <div className="flex justify-between gap-2">
                 <span className="text-[var(--ink-faint)]">STATUS</span>
                 <span className="font-bold text-right text-emerald-700 dark:text-emerald-300">
-                  {PROFILE.availability}
+                  {profile.availability}
                 </span>
               </div>
             </div>

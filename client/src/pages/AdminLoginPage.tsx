@@ -6,7 +6,7 @@ import { login, verifySession } from '../api/adminAPI';
 import { OsWindow } from '../components/OsWindow';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { TypingText } from '../components/TypingText';
-import { PROFILE } from '../config/profile';
+import { OS_DOC_ID } from '../config/navigation';
 import { useTheme } from '../hooks/useTheme';
 
 export function AdminLoginPage() {
@@ -79,7 +79,7 @@ export function AdminLoginPage() {
                 <span className="inline-flex items-center gap-1">
                   <Lock className="w-3 h-3" /> AUTH REQUIRED
                 </span>
-                <span>{PROFILE.docId}</span>
+                <span>{OS_DOC_ID}</span>
               </>
             }
           >

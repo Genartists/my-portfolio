@@ -3,9 +3,20 @@ import {
   getPublishedProjectById,
   getPublishedProjects,
 } from '../models/projectModel.js';
+import { getSiteProfile } from '../models/profileModel.js';
 import { parseId } from '../utils/projectValidation.js';
 
 const router = Router();
+
+async function handleGetProfile(_req, res) {
+  try {
+    const profile = await getSiteProfile();
+    res.json(profile);
+  } catch (err) {
+    console.error('Error fetching profile:', err);
+    res.status(500).json({ error: 'Failed to load profile' });
+  }
+}
 
 async function handleListProjects(_req, res) {
   try {
@@ -36,6 +47,7 @@ async function handleGetProjectById(req, res) {
 }
 
 // Primary routes matching client/src/api/portfolioAPI.ts
+router.get('/profile', handleGetProfile);
 router.get('/projects', handleListProjects);
 router.get('/projects/:id', handleGetProjectById);
 

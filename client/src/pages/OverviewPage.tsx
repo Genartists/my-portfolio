@@ -6,18 +6,23 @@ import {
   Code2,
   FileText,
   Globe,
+  RefreshCw,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { resolveMediaUrl } from '../api/media';
 import { getProjects } from '../api/portfolioAPI';
 import { OsLayout } from '../components/OsLayout';
+import { StarringInBox } from '../components/StarringInBox';
 import { StatusBadge } from '../components/StatusBadge';
 import { TypingText } from '../components/TypingText';
-import { PROFILE } from '../config/profile';
+import { useProfile } from '../hooks/useProfile';
 
 type RightWidgetMode = 'latest' | 'terminal';
 type TerminalCmd = 'whoami' | 'ls' | 'stack' | 'status';
 
 export function OverviewPage() {
+  const { profile, error: profileError, isLoading: profileLoading, mutate: retryProfile } =
+    useProfile();
   const [widgetMode, setWidgetMode] = useState<RightWidgetMode>('terminal');
   const [termCmd, setTermCmd] = useState<TerminalCmd>('whoami');
   const [visibleChars, setVisibleChars] = useState<number>(0);
@@ -28,11 +33,14 @@ export function OverviewPage() {
 
   const publishedProjects = projects ?? [];
   const latestProject = publishedProjects[0] ?? null;
+  const resolvedAvatarUrl = resolveMediaUrl(profile?.avatarUrl) ?? '/avatar.jpg';
 
   const terminalResponses: Record<TerminalCmd, { cmd: string; output: string }> = {
     whoami: {
       cmd: 'whoami',
-      output: `${PROFILE.name} — ${PROFILE.role}\nLocation: ${PROFILE.location}`,
+      output: profile
+        ? `${profile.name} — ${profile.role}\nLocation: ${profile.location}`
+        : 'Loading operator profile...',
     },
     ls: {
       cmd: 'ls C:\\PORTFOLIO\\PROJECTS.DIR',
@@ -47,7 +55,9 @@ export function OverviewPage() {
     },
     status: {
       cmd: 'sys --status',
-      output: `STATUS: ${PROFILE.availability.toUpperCase()}\nEMAIL: ${PROFILE.links.email}`,
+      output: profile
+        ? `STATUS: ${profile.availability.toUpperCase()}\nEMAIL: ${profile.links.email}`
+        : 'STATUS: LOADING...',
     },
   };
 
@@ -58,7 +68,7 @@ export function OverviewPage() {
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   useEffect(() => {
-    if (widgetMode !== 'terminal') return;
+    if (!profile || widgetMode !== 'terminal') return;
     if (reducedMotion || visibleChars >= fullOutput.length) return;
 
     const timer = window.setInterval(() => {
@@ -73,7 +83,7 @@ export function OverviewPage() {
     }, 16);
 
     return () => window.clearInterval(timer);
-  }, [widgetMode, termCmd, fullOutput.length, visibleChars, reducedMotion]);
+  }, [profile, widgetMode, termCmd, fullOutput.length, visibleChars, reducedMotion]);
 
   const handleRunCommand = (cmd: TerminalCmd) => {
     setTermCmd(cmd);
@@ -82,18 +92,56 @@ export function OverviewPage() {
 
   const shownOutput = reducedMotion ? fullOutput : fullOutput.slice(0, visibleChars);
 
+  if (!profile) {
+    return (
+      <OsLayout
+        activePathLabel="C:\PORTFOLIO\README.TXT"
+        activeWindowLabel="README.TXT"
+      >
+        {profileError && !profileLoading ? (
+          <div className="border-2 border-rose-700 bg-rose-100 dark:bg-rose-950/50 p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="font-mono-spec text-xs font-bold text-rose-900 dark:text-rose-200">
+                ERR_PROFILE_UNREACHABLE
+              </p>
+              <p className="mt-1 text-sm text-[var(--ink-muted)]">
+                Could not load operator profile from the Express API. Make sure the backend server is running.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void retryProfile()}
+              className="os-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono-spec font-bold"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              RETRY
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 flex-1" aria-busy="true">
+            <div className="xl:col-span-7 bg-[var(--os-card)] border-2 border-[var(--os-border)] p-8 animate-pulse min-h-[420px]" />
+            <div className="xl:col-span-5 flex flex-col gap-5">
+              <div className="bg-[var(--os-card)] border-2 border-[var(--os-border)] h-52 animate-pulse" />
+              <div className="flex-1 bg-[var(--os-card)] border-2 border-[var(--os-border)] min-h-[220px] animate-pulse" />
+            </div>
+          </div>
+        )}
+      </OsLayout>
+    );
+  }
+
   return (
     <OsLayout
       activePathLabel="C:\PORTFOLIO\README.TXT"
       activeWindowLabel="README.TXT"
       titleRightSlot={
         <span className="px-2 py-0.5 bg-emerald-200 dark:bg-emerald-500/25 text-emerald-950 dark:text-emerald-200 border border-[var(--os-border)] font-mono-spec text-[11px] font-bold">
-          {PROFILE.availability}
+          {profile.availability}
         </span>
       }
       statusRight={
         <span>
-          USER: {PROFILE.name.toUpperCase()} · {PROFILE.revision}
+          USER: {profile.name.toUpperCase()} · {profile.revision}
         </span>
       }
     >
@@ -108,7 +156,8 @@ export function OverviewPage() {
                   <p className="font-mono-spec text-xs font-bold uppercase tracking-wider text-[var(--accent)] min-h-[1.25rem]">
                     &gt;{' '}
                     <TypingText
-                      phrases={PROFILE.typingRoles}
+                      key={profile.typingRoles.join('|')}
+                      phrases={profile.typingRoles}
                       loop
                       typeSpeedMs={48}
                       deleteSpeedMs={26}
@@ -117,7 +166,8 @@ export function OverviewPage() {
                   </p>
                   <h1 className="mt-2 font-pixel text-2xl sm:text-4xl leading-tight text-[var(--ink)]">
                     <TypingText
-                      phrases={[PROFILE.headline]}
+                      key={profile.headline}
+                      phrases={[profile.headline]}
                       loop={false}
                       typeSpeedMs={22}
                       hideCursorOnDone
@@ -150,40 +200,29 @@ export function OverviewPage() {
               </div>
 
               <div className="mt-5 space-y-3 text-sm sm:text-base leading-relaxed text-[var(--ink-muted)] max-w-2xl">
-                {PROFILE.summary.split('\n\n').map((paragraph) => (
-                  <p key={paragraph.slice(0, 24)}>{paragraph}</p>
-                ))}
+                {profile.summary
+                  .split(/\n\s*\n/)
+                  .filter(Boolean)
+                  .map((paragraph, idx) => (
+                    <p key={`${idx}-${paragraph.slice(0, 16)}`}>{paragraph}</p>
+                  ))}
               </div>
 
               {/* Recessed Current Focus Note (balances vertical rhythm cleanly) */}
               <div className="mt-5 bg-[var(--os-well)] border-2 border-dashed border-[var(--line)] px-4 py-3.5 space-y-1.5">
                 <div className="flex items-center justify-between gap-2 font-mono-spec text-[11px] font-bold">
                   <span className="text-[var(--accent)]">// CURRENT_FOCUS.TXT</span>
-                  <span className="text-[var(--ink-faint)] uppercase">{PROFILE.location}</span>
+                  <span className="text-[var(--ink-faint)] uppercase">{profile.location}</span>
                 </div>
                 <p className="text-xs sm:text-sm leading-relaxed text-[var(--ink-muted)]">
-                  {PROFILE.currentFocus}
+                  {profile.currentFocus}
                 </p>
               </div>
             </div>
 
             <div className="space-y-5">
-              {/* Key Highlights Strip */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {PROFILE.metrics.map((metric) => (
-                  <div
-                    key={metric.label}
-                    className="bg-[var(--os-well)] border-2 border-[var(--os-border)] px-3.5 py-2.5"
-                  >
-                    <div className="font-mono-spec text-[11px] uppercase text-[var(--ink-faint)]">
-                      {metric.label}
-                    </div>
-                    <div className="mt-1 font-mono-spec text-xs sm:text-sm font-bold text-[var(--ink)]">
-                      {metric.value}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              {/* Starring In: School & Experience Box */}
+              <StarringInBox items={profile.starringIn} />
 
               {/* Primary Actions */}
               <div className="pt-4 border-t-2 border-dashed border-[var(--line)] flex flex-wrap items-center gap-2.5">
@@ -204,7 +243,7 @@ export function OverviewPage() {
                 </Link>
 
                 <a
-                  href={PROFILE.links.github}
+                  href={profile.links.github}
                   target="_blank"
                   rel="noreferrer"
                   className="os-btn inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono-spec font-bold"
@@ -215,7 +254,7 @@ export function OverviewPage() {
                 </a>
 
                 <a
-                  href={PROFILE.links.linkedin}
+                  href={profile.links.linkedin}
                   target="_blank"
                   rel="noreferrer"
                   className="os-btn inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono-spec font-bold"
@@ -244,8 +283,8 @@ export function OverviewPage() {
                 <div className="w-36 sm:w-32 shrink-0 mx-auto sm:mx-0 os-portrait-frame bg-[var(--os-well)] border-2 border-[var(--os-border)] shadow-[3px_3px_0_var(--os-shadow)] flex flex-col overflow-hidden">
                   <div className="relative aspect-[3/4] flex-1 bg-[var(--os-chrome)] overflow-hidden">
                     <img
-                      src={PROFILE.avatarUrl}
-                      alt={`${PROFILE.name} portrait`}
+                      src={resolvedAvatarUrl}
+                      alt={`${profile.name} portrait`}
                       className="w-full h-full object-cover object-center"
                     />
                     <div
@@ -254,7 +293,7 @@ export function OverviewPage() {
                     />
                   </div>
                   <div className="px-2 py-1 border-t-2 border-[var(--os-border)] bg-[var(--os-chrome)] flex items-center justify-between font-mono-spec text-[10px] font-bold text-[var(--ink)]">
-                    <span>{PROFILE.avatarBadge}</span>
+                    <span>{profile.avatarBadge}</span>
                     <span className="text-[var(--ink-faint)]">JPG</span>
                   </div>
                 </div>
@@ -263,11 +302,11 @@ export function OverviewPage() {
                 <div className="flex-1 min-w-0 flex flex-col justify-between gap-2 font-mono-spec text-xs">
                   <div className="flex items-center justify-between gap-2 border-b border-dashed border-[var(--line)] pb-2">
                     <span className="text-[var(--ink-faint)] shrink-0">OPERATOR</span>
-                    <span className="font-bold text-[var(--ink)] truncate">{PROFILE.name}</span>
+                    <span className="font-bold text-[var(--ink)] truncate">{profile.name}</span>
                   </div>
                   <div className="flex items-center justify-between gap-2 border-b border-dashed border-[var(--line)] pb-2">
                     <span className="text-[var(--ink-faint)] shrink-0">LOCATION</span>
-                    <span className="font-bold text-[var(--ink)] truncate">{PROFILE.location}</span>
+                    <span className="font-bold text-[var(--ink)] truncate">{profile.location}</span>
                   </div>
                   <div className="flex items-center justify-between gap-2 border-b border-dashed border-[var(--line)] pb-2">
                     <span className="text-[var(--ink-faint)] shrink-0">PUBLISHED BUILDS</span>
@@ -282,7 +321,7 @@ export function OverviewPage() {
                       to="/contact"
                       className="font-bold text-[var(--accent)] hover:underline truncate"
                     >
-                      {PROFILE.links.email}
+                      {profile.links.email}
                     </Link>
                   </div>
                 </div>

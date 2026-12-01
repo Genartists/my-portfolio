@@ -8,7 +8,8 @@ import {
   Terminal,
 } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { PORTFOLIO_NAV, PROFILE } from '../config/profile';
+import { OS_DOC_ID, PORTFOLIO_NAV } from '../config/navigation';
+import { useProfile } from '../hooks/useProfile';
 import { useTheme } from '../hooks/useTheme';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -48,6 +49,7 @@ export function OsLayout({
   children,
 }: OsLayoutProps) {
   const { theme, toggleTheme } = useTheme();
+  const { profile } = useProfile();
   const { pathname } = useLocation();
   const [startOpen, setStartOpen] = useState(false);
   const [clock, setClock] = useState(formatTorontoTime);
@@ -102,9 +104,15 @@ export function OsLayout({
         {/* Center profile status readout */}
         <div className="hidden md:flex items-center gap-2 px-3 py-1 os-well font-mono-spec text-xs text-[var(--ink-muted)]">
           <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block os-led" />
-          <span className="font-bold text-[var(--ink)]">{PROFILE.name}</span>
-          <span className="text-[var(--ink-faint)]">·</span>
-          <span>{PROFILE.location}</span>
+          {profile ? (
+            <>
+              <span className="font-bold text-[var(--ink)]">{profile.name}</span>
+              <span className="text-[var(--ink-faint)]">·</span>
+              <span>{profile.location}</span>
+            </>
+          ) : (
+            <span className="font-bold text-[var(--ink-faint)]">PORTFOLIO_OS · LOADING</span>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -149,15 +157,17 @@ export function OsLayout({
 
           {/* Bottom sidebar utility shortcuts (desktop) */}
           <div className="hidden lg:flex flex-col gap-1.5 pt-3 border-t-2 border-dashed border-[var(--os-border)]/40">
-            <a
-              href={PROFILE.links.github}
-              target="_blank"
-              rel="noreferrer"
-              className="os-btn py-2 px-1 flex flex-col items-center gap-1 font-mono-spec text-[10px] font-bold"
-            >
-              <Code2 className="w-4 h-4" />
-              <span>GITHUB</span>
-            </a>
+            {profile?.links.github && (
+              <a
+                href={profile.links.github}
+                target="_blank"
+                rel="noreferrer"
+                className="os-btn py-2 px-1 flex flex-col items-center gap-1 font-mono-spec text-[10px] font-bold"
+              >
+                <Code2 className="w-4 h-4" />
+                <span>GITHUB</span>
+              </a>
+            )}
             <div className="os-well py-1.5 px-1 text-center font-mono-spec text-[11px] font-bold text-[var(--ink)]">
               TOR {clock}
             </div>
@@ -259,7 +269,7 @@ export function OsLayout({
             </div>
 
             <div className="flex items-center gap-3 text-[11px] text-[var(--ink-muted)] font-bold">
-              {statusRight ?? <span>{PROFILE.docId} · 640K OK</span>}
+              {statusRight ?? <span>{profile?.docId ?? OS_DOC_ID} · 640K OK</span>}
               <span className="lg:hidden">TOR {clock}</span>
             </div>
           </footer>
